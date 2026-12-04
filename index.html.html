@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戰隊紀錄與活動成就</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent-color: #2563eb;
+      --accent-light: #eff6ff;
+      --mvp-bg: #f1f5f9;
+      --mvp-text: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background-color: var(--accent-color);
+      border-radius: 2px;
+    }
+
+    /* 戰隊紀錄區塊 - 雙欄網格 */
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .record-group h3 {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .timeline-list {
+      list-style: none;
+      border-left: 2px solid var(--border-color);
+      margin-left: 8px;
+      padding-left: 20px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-color);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--accent-color);
+    }
+
+    .record-date {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-milestone {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* 戰隊活動表格 */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th {
+      background-color: var(--bg-color);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    .event-name {
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .event-date {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-score {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .event-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .mvp-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mvp-tag {
+      background-color: var(--mvp-bg);
+      color: var(--mvp-text);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 640px) {
+      .section {
+        padding: 20px 16px;
+      }
+      th, td {
+        padding: 12px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 戰隊紀錄 -->
+    <section class="section">
+      <h2 class="section-title">戰隊紀錄</h2>
+      <div class="records-grid">
+        <div class="record-group">
+          <h3>段位晉升歷程</h3>
+          <ul class="timeline-list">
+            <li class="timeline-item">
+              <span class="record-date">2022/04/18</span>
+              <span class="record-milestone">晉升傳奇二</span>
+            </li>
+            <li class="timeline-item">
+              <span class="record-date">2022/06/06</span>
+              <span class="record-milestone">晉升傳奇三</span>
+            </li>
+            <li class="timeline-item">
+              <span class="record-date">2022/09/19</span>
+              <span class="record-milestone">晉升大師</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="record-group">
+          <h3>總盃數里程碑</h3>
+          <ul class="timeline-list">
+            <li class="timeline-item">
+              <span class="record-date">2024/01/18</span>
+              <span class="record-milestone">總盃 100 萬</span>
+            </li>
+            <li class="timeline-item">
+              <span class="record-date">2025/06/01</span>
+              <span class="record-milestone">總盃 150 萬</span>
+            </li>
+            <li class="timeline-item">
+              <span class="record-date">2026/05/20</span>
+              <span class="record-milestone">總盃 200 萬</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 戰隊活動總表 -->
+    <section class="section">
+      <h2 class="section-title">戰隊活動成績與MVP</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%;">活動名稱與時間</th>
+              <th style="width: 32%;">活動成績</th>
+              <th style="width: 40%;">MVP 名單</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="event-name">超級豬豬</span>
+                <span class="event-date">2023/11/10 開始</span>
+              </td>
+              <td>
+                <span class="event-score">至今每次皆領到獎勵上限</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">西野司</span>
+                  <span class="mvp-tag">康</span>
+                  <span class="mvp-tag">Leslie</span>
+                  <span class="mvp-tag">哲豪</span>
+                  <span class="mvp-tag">全</span>
+                  <span class="mvp-tag">煜錫</span>
+                  <span class="mvp-tag">柯文</span>
+                  <span class="mvp-tag">張易翔</span>
+                  <span class="mvp-tag">Diven</span>
+                  <span class="mvp-tag">潘奕佑</span>
+                  <span class="mvp-tag">Dan</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">戰隊聯賽</span>
+                <span class="event-date">2023/10/16 結束</span>
+              </td>
+              <td>
+                <span class="event-score">穩定大師</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">煜錫</span>
+                  <span class="mvp-tag">柯文</span>
+                  <span class="mvp-tag">文于</span>
+                  <span class="mvp-tag">哲豪</span>
+                  <span class="mvp-tag">陳瑋萱</span>
+                  <span class="mvp-tag">蕭屹</span>
+                  <span class="mvp-tag">孔繁瑋</span>
+                  <span class="mvp-tag">謝宗倫</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">拆蛋專家</span>
+                <span class="event-date">2024/05/20 結束</span>
+              </td>
+              <td>
+                <span class="event-score">總計 1,973 顆變異蛋</span>
+                <span class="event-sub">獎勵上限：1,250 顆</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">康</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">海綿寶寶存錢罐</span>
+                <span class="event-date">2024/10/03 結束</span>
+              </td>
+              <td>
+                <span class="event-score">總計 665,670 錢錢</span>
+                <span class="event-sub">獎勵上限：400,000 錢錢</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">Hsin！楊鑫</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">超級聖誕樹第一年</span>
+                <span class="event-date">2024/12</span>
+              </td>
+              <td>
+                <span class="event-score">總勝場 651 場（實領 39 個禮物）</span>
+                <span class="event-sub">獎勵上限：46 個禮物</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">哲豪</span>
+                  <span class="mvp-tag">游振銓</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">超級自助餐</span>
+                <span class="event-date">2025/05/08 ~ 2025/05/15</span>
+              </td>
+              <td>
+                <span class="event-score">總勝場 527 場（20 個壽司卷）</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">許書維</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">超級火車</span>
+                <span class="event-date">2025/09/11 ~ 2025/09/18</span>
+              </td>
+              <td>
+                <span class="event-score">總勝場 373 場（11 個鐵軌）</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">柯文</span>
+                  <span class="mvp-tag">對啦就是電場</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="event-name">超級聖誕樹第二年</span>
+                <span class="event-date">2025/12</span>
+              </td>
+              <td>
+                <span class="event-score">總勝場 152 場（實領 5 個禮物）</span>
+                <span class="event-sub">獎勵上限：10 個禮物</span>
+              </td>
+              <td>
+                <div class="mvp-list">
+                  <span class="mvp-tag">孔繁瑋</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>
