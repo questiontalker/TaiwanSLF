@@ -139,10 +139,12 @@
     /* 戰隊活動表格 */
     .table-wrapper {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
+      min-width: 900px;
       border-collapse: collapse;
       text-align: left;
       font-size: 0.95rem;
@@ -221,13 +223,26 @@
         padding: 12px 10px;
       }
     }
+
+@media (max-width: 768px) {
+
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 900px;
+    }
+
+}
   </style>
 </head>
 <body>
 
   <div class="container">
 
-<img src="戰隊成員圖202606 遊戲名.png" alt="戰隊成員圖" class="banner">
+<img src="C:\Users\gordo\Documents\待彙整至舊筆電或外接硬碟\遊戲\荒野亂鬥\戰隊\網站\戰隊成員圖202606 遊戲名.png" alt="戰隊成員圖" class="banner">
 
     <!-- 戰隊紀錄 -->
     <section class="section">
